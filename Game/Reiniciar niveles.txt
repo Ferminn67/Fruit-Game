@@ -1,0 +1,2762 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory de Frutas - Tutorial</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+    <style>
+        /* Variables y configuraciones globales */
+        :root {
+            --primary: #FF6B35;
+            --secondary: #4ECDC4;
+            --accent: #FFD93D;
+            --dark: #1A535C;
+            --light: #F7FFF7;
+            --berry: #FF6B9D;
+            --citrus: #FFA62B;
+            --melon: #7CDF7C;
+            --grape: #A56CC1;
+            --kiwi: #9ACD32;
+            --mango: #FFB347;
+            --blueberry: #4A6FA5;
+            --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            --shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+            --text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.1);
+            --border-radius: 25px;
+            --card-size: 100px;
+        }
+
+        /* Estilos generales */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #87CEEB 0%, #98FB98 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            font-family: 'Nunito', sans-serif;
+            position: relative;
+            padding: 20px;
+        }
+
+        /* Fondo de granja */
+        .farm-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .sky {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60%;
+            background: linear-gradient(180deg, #87CEEB 0%, #B0E2FF 100%);
+        }
+
+        .ground {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 40%;
+            background: linear-gradient(0deg, #8FBC8F 0%, #9ACD32 100%);
+        }
+
+        .sun {
+            position: absolute;
+            top: 50px;
+            right: 100px;
+            width: 80px;
+            height: 80px;
+            background: #FFD700;
+            border-radius: 50%;
+            box-shadow: 0 0 40px #FFA500;
+            animation: sunGlow 4s infinite alternate;
+        }
+
+        .cloud {
+            position: absolute;
+            background: white;
+            border-radius: 50px;
+            animation: cloudMove 20s infinite linear;
+        }
+
+        .cloud-1 {
+            top: 80px;
+            left: -100px;
+            width: 120px;
+            height: 60px;
+            animation-duration: 25s;
+        }
+
+        .cloud-2 {
+            top: 120px;
+            left: -150px;
+            width: 100px;
+            height: 50px;
+            animation-duration: 30s;
+        }
+
+        .cloud-3 {
+            top: 60px;
+            left: -200px;
+            width: 140px;
+            height: 70px;
+            animation-duration: 35s;
+        }
+
+        .tree {
+            position: absolute;
+            bottom: 40%;
+        }
+
+        .tree-1 {
+            left: 10%;
+            transform: scale(0.8);
+        }
+
+        .tree-2 {
+            right: 15%;
+            transform: scale(1.1);
+        }
+
+        .fence {
+            position: absolute;
+            bottom: 40%;
+            width: 100%;
+            height: 30px;
+            background: repeating-linear-gradient(
+                90deg,
+                #8B4513,
+                #8B4513 20px,
+                #DEB887 20px,
+                #DEB887 40px
+            );
+            border-top: 5px solid #A0522D;
+        }
+
+        /* Contenedor principal */
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Encabezado */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: bounce 2s infinite alternate;
+        }
+
+        .logo {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .logo-fruit {
+            width: 120px;
+            height: 120px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: var(--shadow);
+            animation: wiggle 4s infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo-fruit::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 70%);
+        }
+
+        .logo-text {
+            font-family: 'Fredoka One', cursive;
+            font-size: 5.5rem;
+            color: white;
+            text-shadow: 4px 4px 0px var(--dark), 
+                         8px 8px 0px rgba(0, 0, 0, 0.1);
+            letter-spacing: 2px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .logo-text::after {
+            content: '';
+            position: absolute;
+            bottom: 10px;
+            left: 0;
+            width: 100%;
+            height: 15px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            z-index: -1;
+        }
+
+        /* Grid de niveles */
+        .levels-container {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 20px;
+            max-width: 1000px;
+            margin: 0 auto 40px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            border: 8px solid #8B4513;
+            position: relative;
+        }
+
+        .levels-container::before {
+            content: '';
+            position: absolute;
+            top: -15px;
+            left: -15px;
+            right: -15px;
+            bottom: -15px;
+            background: linear-gradient(45deg, #8B4513, #A0522D, #8B4513);
+            border-radius: 35px;
+            z-index: -1;
+        }
+
+        .level-card {
+            background: linear-gradient(135deg, var(--accent), var(--citrus));
+            border-radius: 20px;
+            padding: 25px 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+            border: 4px solid #8B4513;
+            animation: cardPulse 3s infinite;
+        }
+
+        .level-card.unlocked {
+            background: linear-gradient(135deg, var(--melon), var(--secondary));
+            animation: unlockedPulse 2s infinite;
+        }
+
+        .level-card.locked {
+            background: linear-gradient(135deg, #A9A9A9, #808080);
+            cursor: not-allowed;
+            animation: none;
+        }
+
+        .level-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 100%);
+        }
+
+        .level-card:hover:not(.locked) {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 20px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .level-number {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2.5rem;
+            color: white;
+            text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.3);
+            margin-bottom: 10px;
+        }
+
+        .level-difficulty {
+            font-size: 0.9rem;
+            color: white;
+            text-shadow: 1px 1px 0px rgba(0, 0, 0, 0.3);
+            font-weight: bold;
+        }
+
+        .lock-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2.5rem;
+            color: rgba(0, 0, 0, 0.6);
+            text-shadow: 2px 2px 0px rgba(255, 255, 255, 0.5);
+        }
+
+        .lock-icon::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            right: -5px;
+            bottom: -5px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            z-index: -1;
+        }
+
+        /* Botones de navegación */
+        .navigation {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: white;
+            color: var(--dark);
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            font-family: 'Fredoka One', cursive;
+            text-shadow: var(--text-shadow);
+            border: 4px solid #8B4513;
+            min-width: 200px;
+        }
+
+        .nav-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, var(--accent), var(--berry));
+            z-index: -1;
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .nav-btn:hover::before {
+            opacity: 1;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.2);
+            color: white;
+        }
+
+        /* Botones de control */
+        .controls {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 100;
+        }
+
+        .control-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.8rem;
+            color: var(--primary);
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border: none;
+            border: 3px solid #8B4513;
+        }
+
+        .control-btn:hover {
+            transform: rotate(15deg) scale(1.1);
+            color: var(--berry);
+        }
+
+        /* Modal de tutorial */
+        .tutorial-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            padding: 20px;
+        }
+
+        .tutorial-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .tutorial-content {
+            background: white;
+            width: 100%;
+            max-width: 700px;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            transform: translateY(50px);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 8px solid #8B4513;
+            position: relative;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tutorial-modal.active .tutorial-content {
+            transform: translateY(0);
+        }
+
+        .tutorial-header {
+            background: linear-gradient(135deg, var(--melon), var(--secondary));
+            padding: 15px 20px;
+            text-align: center;
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .tutorial-title {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2rem;
+            color: white;
+            text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.2);
+            flex-grow: 1;
+        }
+
+        .tutorial-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .tutorial-control-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .tutorial-control-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        .tutorial-body {
+            padding: 20px;
+            flex-grow: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .tutorial-step {
+            display: none;
+            text-align: center;
+            animation: fadeIn 0.5s ease forwards;
+            width: 100%;
+        }
+
+        .tutorial-step.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .step-title {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.8rem;
+            color: var(--dark);
+            margin-bottom: 15px;
+        }
+
+        .step-description {
+            font-size: 1.2rem;
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            max-width: 90%;
+        }
+
+        .memory-demo {
+            width: 100%;
+            max-width: 400px;
+            margin: 15px auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            perspective: 1000px;
+        }
+
+        .memory-card {
+            width: 80px;
+            height: 80px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            cursor: pointer;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .memory-card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, var(--accent), var(--citrus));
+            transform: rotateY(180deg);
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, var(--berry), var(--grape));
+            color: white;
+        }
+
+        .match-animation {
+            animation: matchPulse 0.5s ease;
+        }
+
+        .step-animation {
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 20px;
+            position: relative;
+        }
+
+        .fruit-animation {
+            width: 70px;
+            height: 70px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .score-display {
+            background: rgba(255,255,255,0.8);
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            color: var(--dark);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+        }
+
+        .timer-display {
+            background: rgba(255,255,255,0.8);
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            color: var(--dark);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .step-dot {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #ddd;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .step-dot.active {
+            background: var(--primary);
+            transform: scale(1.2);
+        }
+
+        .tutorial-footer {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 20px;
+            background: #f5f5f5;
+            border-top: 2px solid #e0e0e0;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .tutorial-btn {
+            padding: 10px 20px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-family: 'Fredoka One', cursive;
+            box-shadow: var(--shadow);
+            flex: 1;
+            min-width: 140px;
+        }
+
+        .prev-btn {
+            background: #ddd;
+            color: #666;
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, var(--accent), var(--citrus));
+            color: white;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, var(--melon), var(--secondary));
+            color: white;
+        }
+
+        .tutorial-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .tutorial-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Modal de ajustes */
+        .settings-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1001;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            padding: 20px;
+        }
+
+        .settings-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .settings-content {
+            background: white;
+            width: 100%;
+            max-width: 500px;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            transform: translateY(50px);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 8px solid #8B4513;
+            position: relative;
+        }
+
+        .settings-modal.active .settings-content {
+            transform: translateY(0);
+        }
+
+        .settings-header {
+            background: linear-gradient(135deg, var(--berry), var(--grape));
+            padding: 15px 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .settings-title {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2rem;
+            color: white;
+            text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.2);
+        }
+
+        .settings-body {
+            padding: 20px;
+        }
+
+        .setting-item {
+            margin-bottom: 20px;
+        }
+
+        .setting-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: var(--dark);
+        }
+
+        .volume-control {
+            width: 100%;
+            height: 10px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: #ddd;
+            border-radius: 5px;
+            outline: none;
+        }
+
+        .volume-control::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checkbox {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--primary);
+        }
+
+        .settings-footer {
+            display: flex;
+            justify-content: flex-end;
+            padding: 15px 20px;
+            background: #f5f5f5;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        /* Estilos del juego Memory */
+        .game-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            border: 8px solid #8B4513;
+            position: relative;
+        }
+
+        .game-container.active {
+            display: flex;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-bottom: 20px;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, var(--melon), var(--secondary));
+            border-radius: 15px;
+            color: white;
+            font-weight: bold;
+            text-shadow: 1px 1px 0px rgba(0, 0, 0, 0.3);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .game-info {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            perspective: 1000px;
+            margin-bottom: 20px;
+            width: 100%;
+            justify-items: center;
+        }
+
+        .game-card {
+            width: var(--card-size);
+            height: var(--card-size);
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            cursor: pointer;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .game-card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .game-card.matched {
+            transform: rotateY(180deg);
+            cursor: default;
+        }
+
+        .game-card-front, .game-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+        }
+
+        .game-card-front {
+            background: linear-gradient(135deg, var(--accent), var(--citrus));
+            transform: rotateY(180deg);
+        }
+
+        .game-card-back {
+            background: linear-gradient(135deg, var(--berry), var(--grape));
+            color: white;
+        }
+
+        .game-card.matched .game-card-front {
+            animation: matchPulse 0.5s ease;
+        }
+
+        .game-controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .game-btn {
+            padding: 12px 25px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-family: 'Fredoka One', cursive;
+            box-shadow: var(--shadow);
+            background: white;
+            color: var(--dark);
+            border: 3px solid #8B4513;
+            min-width: 160px;
+        }
+
+        .game-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Pantalla de fin de juego */
+        .game-over-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1002;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            padding: 20px;
+        }
+
+        .game-over-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .game-over-content {
+            background: white;
+            width: 100%;
+            max-width: 500px;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            transform: translateY(50px);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 8px solid #8B4513;
+            position: relative;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .game-over-modal.active .game-over-content {
+            transform: translateY(0);
+        }
+
+        .game-over-title {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2.5rem;
+            color: var(--dark);
+            margin-bottom: 20px;
+        }
+
+        .game-over-message {
+            font-size: 1.3rem;
+            color: #333;
+            margin-bottom: 25px;
+        }
+
+        .game-over-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            min-width: 100px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            color: #666;
+        }
+
+        .game-over-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        /* Animaciones */
+        @keyframes sunGlow {
+            0% { box-shadow: 0 0 40px #FFA500; }
+            100% { box-shadow: 0 0 60px #FF4500; }
+        }
+
+        @keyframes cloudMove {
+            0% { transform: translateX(-100px); }
+            100% { transform: translateX(calc(100vw + 200px)); }
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-20px); }
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-5deg) scale(1); }
+            25% { transform: rotate(5deg) scale(1.05); }
+            50% { transform: rotate(-3deg) scale(1); }
+            75% { transform: rotate(3deg) scale(1.05); }
+        }
+
+        @keyframes cardPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        @keyframes unlockedPulse {
+            0%, 100% { 
+                transform: scale(1);
+                box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+            }
+            50% { 
+                transform: scale(1.05);
+                box-shadow: 0 15px 30px rgba(76, 175, 80, 0.3);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes bounceFruit {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -60%) scale(1.1); }
+        }
+
+        @keyframes matchPulse {
+            0% { transform: rotateY(180deg) scale(1); }
+            50% { transform: rotateY(180deg) scale(1.2); }
+            100% { transform: rotateY(180deg) scale(1); }
+        }
+
+        @keyframes flipCard {
+            0% { transform: rotateY(0); }
+            50% { transform: rotateY(90deg); }
+            100% { transform: rotateY(180deg); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: rotateY(180deg) translateX(0); }
+            25% { transform: rotateY(180deg) translateX(-5px); }
+            75% { transform: rotateY(180deg) translateX(5px); }
+        }
+
+        /* Responsive */
+        /* Pantallas grandes (PC) */
+        @media (min-width: 1201px) {
+            .levels-container {
+                grid-template-columns: repeat(5, 1fr);
+            }
+            
+            .game-board {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        /* Laptops y tablets grandes */
+        @media (max-width: 1200px) and (min-width: 992px) {
+            .levels-container {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .game-board {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .logo-text {
+                font-size: 4.5rem;
+            }
+        }
+
+        /* Tablets */
+        @media (max-width: 991px) and (min-width: 768px) {
+            .levels-container {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .logo-text {
+                font-size: 4rem;
+            }
+            
+            .logo-fruit {
+                width: 90px;
+                height: 90px;
+            }
+            
+            .level-card {
+                padding: 20px 10px;
+            }
+            
+            .level-number {
+                font-size: 2rem;
+            }
+
+            .tutorial-content {
+                width: 95%;
+            }
+
+            .step-title {
+                font-size: 1.7rem;
+            }
+
+            .step-description {
+                font-size: 1.1rem;
+            }
+
+            .memory-demo {
+                grid-template-columns: repeat(3, 1fr);
+                max-width: 300px;
+            }
+
+            .memory-card {
+                width: 70px;
+                height: 70px;
+            }
+            
+            .game-board {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .game-card {
+                width: 90px;
+                height: 90px;
+            }
+            
+            .game-header {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        /* Tablets pequeñas y móviles grandes */
+        @media (max-width: 767px) and (min-width: 576px) {
+            .levels-container {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .logo {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .logo-text {
+                font-size: 3.5rem;
+            }
+            
+            .logo-fruit {
+                width: 80px;
+                height: 80px;
+            }
+            
+            .level-card {
+                padding: 15px 8px;
+            }
+            
+            .level-number {
+                font-size: 1.8rem;
+            }
+            
+            .controls {
+                top: 10px;
+                right: 10px;
+            }
+            
+            .control-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 1.5rem;
+            }
+            
+            .navigation {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .nav-btn {
+                width: 100%;
+                max-width: 300px;
+            }
+
+            .tutorial-footer {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .tutorial-btn {
+                width: 100%;
+            }
+
+            .tutorial-header {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .memory-demo {
+                grid-template-columns: repeat(2, 1fr);
+                max-width: 200px;
+            }
+
+            .memory-card {
+                width: 80px;
+                height: 80px;
+            }
+            
+            .game-board {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .game-card {
+                width: 80px;
+                height: 80px;
+            }
+            
+            .game-header {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+            
+            .game-over-buttons {
+                flex-direction: column;
+            }
+            
+            .game-controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .game-btn {
+                width: 100%;
+                max-width: 250px;
+            }
+        }
+
+        /* Móviles */
+        @media (max-width: 575px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 10px;
+            }
+            
+            .levels-container {
+                grid-template-columns: repeat(2, 1fr);
+                padding: 15px;
+                gap: 15px;
+            }
+            
+            .logo {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .logo-text {
+                font-size: 3rem;
+            }
+            
+            .logo-fruit {
+                width: 70px;
+                height: 70px;
+            }
+            
+            .level-card {
+                padding: 15px 5px;
+            }
+            
+            .level-number {
+                font-size: 1.8rem;
+            }
+            
+            .level-difficulty {
+                font-size: 0.8rem;
+            }
+            
+            .controls {
+                top: 10px;
+                right: 10px;
+                flex-direction: row;
+            }
+            
+            .control-btn {
+                width: 45px;
+                height: 45px;
+                font-size: 1.3rem;
+            }
+            
+            .navigation {
+                flex-direction: column;
+                align-items: center;
+                gap: 15px;
+            }
+            
+            .nav-btn {
+                width: 100%;
+                max-width: 280px;
+                font-size: 1.3rem;
+                padding: 12px 25px;
+            }
+
+            .tutorial-content {
+                width: 100%;
+                max-height: 95vh;
+            }
+
+            .tutorial-footer {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .tutorial-btn {
+                width: 100%;
+            }
+
+            .tutorial-header {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .memory-demo {
+                grid-template-columns: repeat(2, 1fr);
+                max-width: 180px;
+                gap: 8px;
+            }
+
+            .memory-card {
+                width: 70px;
+                height: 70px;
+            }
+            
+            .game-board {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+            
+            .game-card {
+                width: 70px;
+                height: 70px;
+            }
+            
+            .game-card-front, .game-card-back {
+                font-size: 2rem;
+            }
+            
+            .game-header {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+                padding: 10px 15px;
+            }
+            
+            .game-info {
+                justify-content: center;
+                gap: 15px;
+            }
+            
+            .game-over-buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .game-controls {
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+            }
+            
+            .game-btn {
+                width: 100%;
+                max-width: 250px;
+                font-size: 1.1rem;
+                padding: 10px 20px;
+            }
+            
+            .game-over-stats {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .stat {
+                flex-direction: row;
+                justify-content: space-between;
+                width: 100%;
+            }
+            
+            .sun {
+                width: 60px;
+                height: 60px;
+                top: 30px;
+                right: 30px;
+            }
+            
+            .cloud-1, .cloud-2, .cloud-3 {
+                display: none;
+            }
+        }
+
+        /* Dispositivos muy pequeños */
+        @media (max-width: 375px) {
+            .logo-text {
+                font-size: 2.5rem;
+            }
+            
+            .levels-container {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+                padding: 10px;
+            }
+            
+            .level-card {
+                padding: 10px 5px;
+            }
+            
+            .level-number {
+                font-size: 1.5rem;
+            }
+            
+            .game-card {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .game-card-front, .game-card-back {
+                font-size: 1.8rem;
+            }
+            
+            .memory-card {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .card-front, .card-back {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Orientación horizontal en móviles */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header {
+                margin-bottom: 20px;
+            }
+            
+            .logo {
+                margin-bottom: 10px;
+            }
+            
+            .logo-text {
+                font-size: 2.5rem;
+            }
+            
+            .logo-fruit {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .levels-container {
+                margin-bottom: 20px;
+                padding: 15px;
+            }
+            
+            .tutorial-content {
+                max-height: 85vh;
+            }
+            
+            .game-container {
+                padding: 10px;
+            }
+            
+            .game-board {
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Fondo de granja -->
+    <div class="farm-background">
+        <div class="sky">
+            <div class="sun"></div>
+            <div class="cloud cloud-1"></div>
+            <div class="cloud cloud-2"></div>
+            <div class="cloud cloud-3"></div>
+        </div>
+        <div class="ground">
+            <div class="fence"></div>
+            <!-- Árboles SVG -->
+            <div class="tree tree-1">
+                <svg width="120" height="150" viewBox="0 0 120 150">
+                    <path d="M60,20 L70,40 L90,50 L75,65 L85,85 L60,75 L35,85 L45,65 L30,50 L50,40 Z" fill="#228B22"/>
+                    <rect x="55" y="85" width="10" height="65" fill="#8B4513"/>
+                </svg>
+            </div>
+            <div class="tree tree-2">
+                <svg width="100" height="130" viewBox="0 0 100 130">
+                    <circle cx="50" cy="40" r="35" fill="#32CD32"/>
+                    <rect x="45" y="75" width="10" height="55" fill="#8B4513"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Encabezado -->
+        <div class="header">
+            <div class="logo">
+                <div class="logo-fruit">
+                    <!-- SVG de fresa -->
+                    <svg width="70" height="70" viewBox="0 0 100 100">
+                        <path d="M50,15 C65,15 80,25 82,45 C85,65 75,85 50,85 C25,85 15,65 18,45 C20,25 35,15 50,15 Z" fill="#FF6B6B"/>
+                        <circle cx="35" cy="35" r="3" fill="#8B4513" opacity="0.8"/>
+                        <circle cx="45" cy="30" r="3" fill="#8B4513" opacity="0.8"/>
+                        <circle cx="55" cy="35" r="3" fill="#8B4513" opacity="0.8"/>
+                        <circle cx="40" cy="45" r="3" fill="#8B4513" opacity="0.8"/>
+                        <circle cx="50" cy="50" r="3" fill="#8B4513" opacity="0.8"/>
+                        <circle cx="60" cy="45" r="3" fill="#8B4513" opacity="0.8"/>
+                        <circle cx="35" cy="55" r="3" fill="#8B4513" opacity="0.8"/>
+                        <circle cx="45" cy="60" r="3" fill="#8B4513" opacity="0.8"/>
+                        <circle cx="55" cy="55" r="3" fill="#8B4513" opacity="0.8"/>
+                        <circle cx="65" cy="60" r="3" fill="#8B4513" opacity="0.8"/>
+                        <path d="M40,15 Q50,5 60,15 L55,20 Q50,15 45,20 Z" fill="#228B22"/>
+                        <path d="M45,18 Q50,12 55,18" stroke="#1A535C" stroke-width="1" fill="none"/>
+                        <ellipse cx="60" cy="25" rx="8" ry="4" fill="white" opacity="0.3"/>
+                    </svg>
+                </div>
+                <h1 class="logo-text">MEMORY</h1>
+                <div class="logo-fruit">
+                    <!-- SVG de manzana -->
+                    <svg width="70" height="70" viewBox="0 0 100 100">
+                        <path d="M50,20 C60,20 75,25 78,40 C80,55 75,75 60,80 C50,85 40,80 35,70 C30,80 20,85 15,75 C10,65 15,50 20,40 C25,30 40,20 50,20 Z" fill="#FF6B6B"/>
+                        <path d="M50,25 C55,25 65,28 67,38 C68,48 65,60 55,65 C50,67 45,65 42,58 C38,65 32,67 28,62 C24,57 26,48 30,40 C34,32 45,25 50,25 Z" fill="#FF8C8C" opacity="0.3"/>
+                        <path d="M50,15 L55,10 L60,15" stroke="#32CD32" stroke-width="3" fill="none"/>
+                        <ellipse cx="40" cy="35" rx="3" ry="2" fill="white" opacity="0.4"/>
+                    </svg>
+                </div>
+            </div>
+            <p style="color: white; font-size: 1.5rem; text-shadow: var(--text-shadow);">
+                ¡Encuentra los pares de frutas para ganar!
+            </p>
+        </div>
+
+        <!-- Grid de niveles -->
+        <div class="levels-container" id="levels-container">
+            <!-- Los niveles se generarán dinámicamente con JavaScript -->
+        </div>
+
+        <!-- Navegación -->
+        <div class="navigation">
+            <button class="nav-btn" id="back-btn">
+                <i class="fas fa-arrow-left"></i> Volver
+            </button>
+            <button class="nav-btn" id="play-btn">
+                Jugar Nivel <i class="fas fa-play"></i>
+            </button>
+            <button class="nav-btn" id="reset-btn" style="background: linear-gradient(135deg, #FF6B6B, #FF8C8C); color: white;">
+                <i class="fas fa-undo"></i> Reiniciar Progreso
+            </button>
+        </div>
+        
+        <!-- Contenedor del juego -->
+        <div class="game-container" id="game-container">
+            <div class="game-header">
+                <div class="game-info">
+                    <div class="timer-display" id="game-timer">Tiempo: 00:00</div>
+                    <div class="score-display" id="game-moves">Movimientos: 0</div>
+                </div>
+                <div class="level-display" id="game-level">Nivel: 1</div>
+            </div>
+            <div class="game-board" id="game-board">
+                <!-- Las cartas del juego se generarán dinámicamente -->
+            </div>
+            <div class="game-controls">
+                <button class="game-btn" id="restart-btn">
+                    <i class="fas fa-redo"></i> Reiniciar
+                </button>
+                <button class="game-btn" id="menu-btn">
+                    <i class="fas fa-home"></i> Menú
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botones de control -->
+    <div class="controls">
+        <button class="control-btn" id="sound-toggle">
+            <i class="fas fa-volume-up"></i>
+        </button>
+        <button class="control-btn" id="settings-btn">
+            <i class="fas fa-cog"></i>
+        </button>
+    </div>
+
+    <!-- Modal de tutorial -->
+    <div class="tutorial-modal" id="tutorial-modal">
+        <div class="tutorial-content">
+            <div class="tutorial-header">
+                <h2 class="tutorial-title">Tutorial - Memory de Frutas</h2>
+                <div class="tutorial-controls">
+                    <button class="tutorial-control-btn" id="tutorial-sound-toggle">
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                    <button class="tutorial-control-btn" id="tutorial-close-btn">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="tutorial-body">
+                <!-- Paso 1 -->
+                <div class="tutorial-step active" id="step-1">
+                    <h3 class="step-title">¡Bienvenido al Memory de Frutas!</h3>
+                    <p class="step-description">
+                        Encuentra todos los pares de frutas iguales volteando las cartas de dos en dos.
+                        ¡Desarrolla tu memoria y diviértete!
+                    </p>
+                    <div class="step-animation">
+                        <div class="fruit-animation" style="animation: bounceFruit 2s infinite;">
+                            <svg width="70" height="70" viewBox="0 0 100 100">
+                                <path d="M50,15 C65,15 80,25 82,45 C85,65 75,85 50,85 C25,85 15,65 18,45 C20,25 35,15 50,15 Z" fill="#FF6B6B"/>
+                                <circle cx="35" cy="35" r="3" fill="#8B4513" opacity="0.8"/>
+                                <circle cx="45" cy="30" r="3" fill="#8B4513" opacity="0.8"/>
+                                <circle cx="55" cy="35" r="3" fill="#8B4513" opacity="0.8"/>
+                                <circle cx="40" cy="45" r="3" fill="#8B4513" opacity="0.8"/>
+                                <circle cx="50" cy="50" r="3" fill="#8B4513" opacity="0.8"/>
+                                <circle cx="60" cy="45" r="3" fill="#8B4513" opacity="0.8"/>
+                                <circle cx="35" cy="55" r="3" fill="#8B4513" opacity="0.8"/>
+                                <circle cx="45" cy="60" r="3" fill="#8B4513" opacity="0.8"/>
+                                <circle cx="55" cy="55" r="3" fill="#8B4513" opacity="0.8"/>
+                                <circle cx="65" cy="60" r="3" fill="#8B4513" opacity="0.8"/>
+                                <path d="M40,15 Q50,5 60,15 L55,20 Q50,15 45,20 Z" fill="#228B22"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="memory-demo">
+                        <!-- Cartas de demostración -->
+                        <div class="memory-card" data-card="1">
+                            <div class="card-front">🍓</div>
+                            <div class="card-back">?</div>
+                        </div>
+                        <div class="memory-card" data-card="2">
+                            <div class="card-front">🍊</div>
+                            <div class="card-back">?</div>
+                        </div>
+                        <div class="memory-card" data-card="3">
+                            <div class="card-front">🍇</div>
+                            <div class="card-back">?</div>
+                        </div>
+                        <div class="memory-card" data-card="4">
+                            <div class="card-front">🍓</div>
+                            <div class="card-back">?</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Paso 2 -->
+                <div class="tutorial-step" id="step-2">
+                    <h3 class="step-title">Cómo Jugar</h3>
+                    <p class="step-description">
+                        Haz clic en dos cartas para voltearlas. Si son iguales, forman un par y permanecen visibles.
+                        Si son diferentes, se volverán a ocultar.
+                    </p>
+                    <div class="score-display">Pares Encontrados: 0/8</div>
+                    <div class="memory-demo" id="demo-game">
+                        <!-- Cartas de demostración interactivas -->
+                        <div class="memory-card" data-card="1">
+                            <div class="card-front">🍓</div>
+                            <div class="card-back">?</div>
+                        </div>
+                        <div class="memory-card" data-card="2">
+                            <div class="card-front">🍊</div>
+                            <div class="card-back">?</div>
+                        </div>
+                        <div class="memory-card" data-card="3">
+                            <div class="card-front">🍇</div>
+                            <div class="card-back">?</div>
+                        </div>
+                        <div class="memory-card" data-card="4">
+                            <div class="card-front">🍓</div>
+                            <div class="card-back">?</div>
+                        </div>
+                        <div class="memory-card" data-card="5">
+                            <div class="card-front">🍊</div>
+                            <div class="card-back">?</div>
+                        </div>
+                        <div class="memory-card" data-card="6">
+                            <div class="card-front">🍇</div>
+                            <div class="card-back">?</div>
+                        </div>
+                        <div class="memory-card" data-card="7">
+                            <div class="card-front">🍉</div>
+                            <div class="card-back">?</div>
+                        </div>
+                        <div class="memory-card" data-card="8">
+                            <div class="card-front">🍉</div>
+                            <div class="card-back">?</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Paso 3 -->
+                <div class="tutorial-step" id="step-3">
+                    <h3 class="step-title">Estrategias para Ganar</h3>
+                    <p class="step-description">
+                        Memoriza la posición de las frutas. Comienza por los bordes y esquinas, y trata de recordar
+                        dónde has visto cada fruta.
+                    </p>
+                    <div class="timer-display">Tiempo: 01:30</div>
+                    <div class="memory-demo">
+                        <!-- Cartas de demostración con animación de estrategia -->
+                        <div class="memory-card flipped" data-card="1">
+                            <div class="card-front">🍓</div>
+                            <div class="card-back">?</div>
+                        </div>
+                        <div class="memory-card" data-card="2">
+                            <div class="card-front">🍊</div>
+                            <div class="card-back">?</div>
+                        </div>
+                        <div class="memory-card flipped" data-card="3">
+                            <div class="card-front">🍇</div>
+                            <div class="card-back">?</div>
+                        </div>
+                        <div class="memory-card" data-card="4">
+                            <div class="card-front">🍓</div>
+                            <div class="card-back">?</div>
+                        </div>
+                        <div class="memory-card" data-card="5">
+                            <div class="card-front">🍊</div>
+                            <div class="card-back">?</div>
+                        </div>
+                        <div class="memory-card flipped" data-card="6">
+                            <div class="card-front">🍇</div>
+                            <div class="card-back">?</div>
+                        </div>
+                        <div class="memory-card" data-card="7">
+                            <div class="card-front">🍉</div>
+                            <div class="card-back">?</div>
+                        </div>
+                        <div class="memory-card flipped" data-card="8">
+                            <div class="card-front">🍉</div>
+                            <div class="card-back">?</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Paso 4 -->
+                <div class="tutorial-step" id="step-4">
+                    <h3 class="step-title">¡Listo para Jugar!</h3>
+                    <p class="step-description">
+                        Ahora conoces las reglas del juego. ¡Demuestra tu memoria y encuentra todos los pares de frutas!
+                    </p>
+                    <div class="step-animation">
+                        <div class="fruit-animation" style="animation: bounceFruit 1s infinite;">
+                            <svg width="70" height="70" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="40" fill="#4ECDC4"/>
+                                <text x="50" y="55" text-anchor="middle" fill="white" font-size="24" font-weight="bold">¡GO!</text>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="memory-demo">
+                        <!-- Cartas de demostración con todas volteadas -->
+                        <div class="memory-card flipped match-animation" data-card="1">
+                            <div class="card-front">🍓</div>
+                            <div class="card-back">?</div>
+                        </div>
+                        <div class="memory-card flipped match-animation" data-card="2">
+                            <div class="card-front">🍊</div>
+                            <div class="card-back">?</div>
+                        </div>
+                        <div class="memory-card flipped match-animation" data-card="3">
+                            <div class="card-front">🍇</div>
+                            <div class="card-back">?</div>
+                        </div>
+                        <div class="memory-card flipped match-animation" data-card="4">
+                            <div class="card-front">🍓</div>
+                            <div class="card-back">?</div>
+                        </div>
+                        <div class="memory-card flipped match-animation" data-card="5">
+                            <div class="card-front">🍊</div>
+                            <div class="card-back">?</div>
+                        </div>
+                        <div class="memory-card flipped match-animation" data-card="6">
+                            <div class="card-front">🍇</div>
+                            <div class="card-back">?</div>
+                        </div>
+                        <div class="memory-card flipped match-animation" data-card="7">
+                            <div class="card-front">🍉</div>
+                            <div class="card-back">?</div>
+                        </div>
+                        <div class="memory-card flipped match-animation" data-card="8">
+                            <div class="card-front">🍉</div>
+                            <div class="card-back">?</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Indicador de pasos -->
+                <div class="step-indicator">
+                    <div class="step-dot active" data-step="1"></div>
+                    <div class="step-dot" data-step="2"></div>
+                    <div class="step-dot" data-step="3"></div>
+                    <div class="step-dot" data-step="4"></div>
+                </div>
+            </div>
+            <div class="tutorial-footer">
+                <button class="tutorial-btn prev-btn" id="prev-btn" disabled>
+                    <i class="fas fa-arrow-left"></i> Anterior
+                </button>
+                <button class="tutorial-btn next-btn" id="next-btn">
+                    Siguiente <i class="fas fa-arrow-right"></i>
+                </button>
+                <button class="tutorial-btn start-btn" id="start-btn" style="display: none;">
+                    Comenzar Nivel <i class="fas fa-play"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de ajustes -->
+    <div class="settings-modal" id="settings-modal">
+        <div class="settings-content">
+            <div class="settings-header">
+                <h2 class="settings-title">Ajustes</h2>
+            </div>
+            <div class="settings-body">
+                <div class="setting-item">
+                    <div class="setting-label">
+                        <span>Volumen</span>
+                        <span id="volume-value">70%</span>
+                    </div>
+                    <input type="range" min="0" max="100" value="70" class="volume-control" id="volume-control">
+                </div>
+                <div class="setting-item">
+                    <div class="setting-label">
+                        <span>Efectos de Sonido</span>
+                        <div class="checkbox-container">
+                            <input type="checkbox" class="checkbox" id="sound-effects" checked>
+                        </div>
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-label">
+                        <span>Música de Fondo</span>
+                        <div class="checkbox-container">
+                            <input type="checkbox" class="checkbox" id="background-music" checked>
+                        </div>
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-label">
+                        <span>Animaciones</span>
+                        <div class="checkbox-container">
+                            <input type="checkbox" class="checkbox" id="animations" checked>
+                        </div>
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-label">
+                        <span>Mostrar Tutorial</span>
+                        <div class="checkbox-container">
+                            <input type="checkbox" class="checkbox" id="show-tutorial" checked>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="settings-footer">
+                <button class="tutorial-btn" id="save-settings">
+                    Guardar Ajustes
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pantalla de fin de juego -->
+    <div class="game-over-modal" id="game-over-modal">
+        <div class="game-over-content">
+            <h2 class="game-over-title" id="game-over-title">¡Felicidades!</h2>
+            <p class="game-over-message" id="game-over-message">Has completado el nivel 1</p>
+            <div class="game-over-stats">
+                <div class="stat">
+                    <div class="stat-value" id="final-time">00:00</div>
+                    <div class="stat-label">Tiempo</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="final-moves">0</div>
+                    <div class="stat-label">Movimientos</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="final-score">0</div>
+                    <div class="stat-label">Puntuación</div>
+                </div>
+            </div>
+            <div class="game-over-buttons">
+                <button class="tutorial-btn" id="play-again-btn">
+                    <i class="fas fa-redo"></i> Jugar de Nuevo
+                </button>
+                <button class="tutorial-btn start-btn" id="next-level-btn">
+                    <i class="fas fa-arrow-right"></i> Siguiente Nivel
+                </button>
+                <button class="tutorial-btn" id="back-to-menu-btn">
+                    <i class="fas fa-home"></i> Volver al Menú
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let currentLevel = 1;
+        let unlockedLevels = 1;
+        let selectedLevel = 1;
+        let currentTutorialStep = 1;
+        const totalTutorialSteps = 4;
+        let soundEnabled = true;
+        let volumeLevel = 70;
+        let demoGameActive = false;
+        let firstCard = null;
+        let secondCard = null;
+        let lockBoard = false;
+        let matchedPairs = 0;
+        
+        // Variables del juego
+        let gameActive = false;
+        let gameTimer = 0;
+        let gameTimerInterval = null;
+        let gameMoves = 0;
+        let gameCards = [];
+        let gameFirstCard = null;
+        let gameSecondCard = null;
+        let gameLockBoard = false;
+        let gameMatchedPairs = 0;
+        let gameTotalPairs = 0;
+
+        // Elementos DOM
+        const levelsContainer = document.getElementById('levels-container');
+        const backBtn = document.getElementById('back-btn');
+        const playBtn = document.getElementById('play-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const soundToggle = document.getElementById('sound-toggle');
+        const settingsBtn = document.getElementById('settings-btn');
+        const tutorialModal = document.getElementById('tutorial-modal');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const startBtn = document.getElementById('start-btn');
+        const tutorialSoundToggle = document.getElementById('tutorial-sound-toggle');
+        const tutorialCloseBtn = document.getElementById('tutorial-close-btn');
+        const settingsModal = document.getElementById('settings-modal');
+        const volumeControl = document.getElementById('volume-control');
+        const volumeValue = document.getElementById('volume-value');
+        const saveSettingsBtn = document.getElementById('save-settings');
+        const gameContainer = document.getElementById('game-container');
+        const gameBoard = document.getElementById('game-board');
+        const gameTimerDisplay = document.getElementById('game-timer');
+        const gameMovesDisplay = document.getElementById('game-moves');
+        const gameLevelDisplay = document.getElementById('game-level');
+        const restartBtn = document.getElementById('restart-btn');
+        const menuBtn = document.getElementById('menu-btn');
+        const gameOverModal = document.getElementById('game-over-modal');
+        const gameOverTitle = document.getElementById('game-over-title');
+        const gameOverMessage = document.getElementById('game-over-message');
+        const finalTime = document.getElementById('final-time');
+        const finalMoves = document.getElementById('final-moves');
+        const finalScore = document.getElementById('final-score');
+        const playAgainBtn = document.getElementById('play-again-btn');
+        const nextLevelBtn = document.getElementById('next-level-btn');
+        const backToMenuBtn = document.getElementById('back-to-menu-btn');
+
+        // Dificultades por nivel
+        const levelDifficulties = [
+            "Fácil", "Fácil", "Fácil", "Fácil", "Fácil",
+            "Medio", "Medio", "Medio", "Medio", "Medio", 
+            "Difícil", "Difícil", "Difícil", "Difícil", "Difícil",
+            "Experto", "Experto", "Experto", "Experto", "Experto"
+        ];
+
+        // Frutas por nivel
+        const levelFruits = [
+            "🍓", "🍊", "🍇", "🍉", "🍌",
+            "🍎", "🍐", "🍑", "🍒", "🥭",
+            "🍍", "🥝", "🍋", "🫐", "🍈",
+            "🥥", "🍏", "🌰", "🍅", "🥑"
+        ];
+
+        // Configuración de niveles
+        const levelConfig = [
+            { pairs: 6, grid: "3x4", timeLimit: 120 },   // Nivel 1
+            { pairs: 8, grid: "4x4", timeLimit: 150 },   // Nivel 2
+            { pairs: 10, grid: "4x5", timeLimit: 180 },  // Nivel 3
+            { pairs: 12, grid: "4x6", timeLimit: 200 },  // Nivel 4
+            { pairs: 14, grid: "4x7", timeLimit: 220 },  // Nivel 5
+            { pairs: 16, grid: "4x8", timeLimit: 240 },  // Nivel 6
+            { pairs: 18, grid: "4x9", timeLimit: 260 },  // Nivel 7
+            { pairs: 20, grid: "4x10", timeLimit: 280 }, // Nivel 8
+            { pairs: 22, grid: "4x11", timeLimit: 300 }, // Nivel 9
+            { pairs: 24, grid: "4x12", timeLimit: 320 }, // Nivel 10
+            { pairs: 26, grid: "5x10", timeLimit: 340 }, // Nivel 11
+            { pairs: 28, grid: "5x11", timeLimit: 360 }, // Nivel 12
+            { pairs: 30, grid: "5x12", timeLimit: 380 }, // Nivel 13
+            { pairs: 32, grid: "6x10", timeLimit: 400 }, // Nivel 14
+            { pairs: 34, grid: "6x11", timeLimit: 420 }, // Nivel 15
+            { pairs: 36, grid: "6x12", timeLimit: 440 }, // Nivel 16
+            { pairs: 38, grid: "7x10", timeLimit: 460 }, // Nivel 17
+            { pairs: 40, grid: "7x11", timeLimit: 480 }, // Nivel 18
+            { pairs: 42, grid: "7x12", timeLimit: 500 }, // Nivel 19
+            { pairs: 44, grid: "8x11", timeLimit: 520 }  // Nivel 20
+        ];
+
+        // Inicialización
+        function init() {
+            loadGameData();
+            createLevelsGrid();
+            setupEventListeners();
+            updateSoundIcon();
+            updateCardSize();
+            
+            // Ajustar tamaño de cartas cuando cambia el tamaño de la ventana
+            window.addEventListener('resize', updateCardSize);
+        }
+
+        // Actualizar tamaño de cartas según el dispositivo
+        function updateCardSize() {
+            const width = window.innerWidth;
+            let cardSize = 100; // Tamaño por defecto para PC
+            
+            if (width <= 575) {
+                // Móviles
+                cardSize = 70;
+            } else if (width <= 767) {
+                // Tablets pequeñas
+                cardSize = 80;
+            } else if (width <= 991) {
+                // Tablets
+                cardSize = 90;
+            }
+            
+            document.documentElement.style.setProperty('--card-size', `${cardSize}px`);
+        }
+
+        // Cargar datos del juego desde localStorage
+        function loadGameData() {
+            const savedLevels = localStorage.getItem('unlockedLevels');
+            if (savedLevels) {
+                unlockedLevels = parseInt(savedLevels);
+            }
+        }
+
+        // Guardar datos del juego en localStorage
+        function saveGameData() {
+            localStorage.setItem('unlockedLevels', unlockedLevels.toString());
+        }
+
+        // Reiniciar progreso del juego
+        function resetProgress() {
+            if (confirm('¿Estás seguro de que quieres reiniciar todo tu progreso? Esto eliminará todos los niveles desbloqueados.')) {
+                unlockedLevels = 1;
+                saveGameData();
+                createLevelsGrid();
+                selectLevel(1);
+                playSound('reset');
+                alert('Progreso reiniciado. Comienza desde el nivel 1.');
+            }
+        }
+
+        // Crear grid de niveles
+        function createLevelsGrid() {
+            levelsContainer.innerHTML = '';
+            
+            for (let i = 1; i <= 20; i++) {
+                const levelCard = document.createElement('div');
+                levelCard.className = `level-card ${i <= unlockedLevels ? 'unlocked' : 'locked'}`;
+                levelCard.dataset.level = i;
+                
+                const levelNumber = document.createElement('div');
+                levelNumber.className = 'level-number';
+                levelNumber.textContent = i;
+                
+                const levelDifficulty = document.createElement('div');
+                levelDifficulty.className = 'level-difficulty';
+                levelDifficulty.textContent = levelDifficulties[i-1];
+                
+                levelCard.appendChild(levelNumber);
+                levelCard.appendChild(levelDifficulty);
+                
+                // Añadir candado si está bloqueado
+                if (i > unlockedLevels) {
+                    const lockIcon = document.createElement('div');
+                    lockIcon.className = 'lock-icon';
+                    lockIcon.innerHTML = '<i class="fas fa-lock"></i>';
+                    levelCard.appendChild(lockIcon);
+                }
+                
+                // Añadir evento click si está desbloqueado
+                if (i <= unlockedLevels) {
+                    levelCard.addEventListener('click', () => {
+                        selectLevel(i);
+                        if (i === 1 && document.getElementById('show-tutorial').checked) {
+                            openTutorial();
+                        }
+                    });
+                }
+                
+                levelsContainer.appendChild(levelCard);
+            }
+            
+            // Seleccionar automáticamente el nivel 1
+            selectLevel(1);
+        }
+
+        // Seleccionar nivel
+        function selectLevel(level) {
+            selectedLevel = level;
+            
+            // Remover selección anterior
+            document.querySelectorAll('.level-card.unlocked').forEach(card => {
+                card.style.borderColor = '#8B4513';
+                card.style.transform = 'scale(1)';
+            });
+            
+            // Aplicar selección al nivel actual
+            const selectedCard = document.querySelector(`.level-card[data-level="${level}"]`);
+            if (selectedCard) {
+                selectedCard.style.borderColor = '#FFD700';
+                selectedCard.style.transform = 'scale(1.1)';
+            }
+            
+            // Actualizar texto del botón de jugar
+            playBtn.innerHTML = `Jugar Nivel ${level} <i class="fas fa-play"></i>`;
+        }
+
+        // Abrir modal de tutorial
+        function openTutorial() {
+            tutorialModal.classList.add('active');
+            resetTutorial();
+            setupDemoGame();
+        }
+
+        // Cerrar modal de tutorial
+        function closeTutorial() {
+            tutorialModal.classList.remove('active');
+            demoGameActive = false;
+        }
+
+        // Abrir modal de ajustes
+        function openSettings() {
+            settingsModal.classList.add('active');
+        }
+
+        // Cerrar modal de ajustes
+        function closeSettings() {
+            settingsModal.classList.remove('active');
+        }
+
+        // Reiniciar tutorial
+        function resetTutorial() {
+            currentTutorialStep = 1;
+            updateTutorialStep();
+        }
+
+        // Actualizar paso del tutorial
+        function updateTutorialStep() {
+            // Ocultar todos los pasos
+            document.querySelectorAll('.tutorial-step').forEach(step => {
+                step.classList.remove('active');
+            });
+            
+            // Mostrar paso actual
+            document.getElementById(`step-${currentTutorialStep}`).classList.add('active');
+            
+            // Actualizar indicadores
+            document.querySelectorAll('.step-dot').forEach(dot => {
+                dot.classList.remove('active');
+                if (parseInt(dot.dataset.step) === currentTutorialStep) {
+                    dot.classList.add('active');
+                }
+            });
+            
+            // Actualizar botones
+            prevBtn.disabled = currentTutorialStep === 1;
+            
+            if (currentTutorialStep === totalTutorialSteps) {
+                nextBtn.style.display = 'none';
+                startBtn.style.display = 'block';
+            } else {
+                nextBtn.style.display = 'block';
+                startBtn.style.display = 'none';
+            }
+            
+            // Activar el juego de demostración en el paso 2
+            if (currentTutorialStep === 2) {
+                demoGameActive = true;
+                resetDemoGame();
+            } else {
+                demoGameActive = false;
+            }
+        }
+
+        // Configurar juego de demostración
+        function setupDemoGame() {
+            const cards = document.querySelectorAll('#demo-game .memory-card');
+            cards.forEach(card => {
+                card.addEventListener('click', flipCard);
+            });
+        }
+
+        // Reiniciar juego de demostración
+        function resetDemoGame() {
+            const cards = document.querySelectorAll('#demo-game .memory-card');
+            cards.forEach(card => {
+                card.classList.remove('flipped');
+            });
+            
+            firstCard = null;
+            secondCard = null;
+            lockBoard = false;
+            matchedPairs = 0;
+        }
+
+        // Voltear carta en el juego de demostración
+        function flipCard() {
+            if (!demoGameActive) return;
+            if (lockBoard) return;
+            if (this === firstCard) return;
+            
+            this.classList.add('flipped');
+            
+            if (!firstCard) {
+                firstCard = this;
+                return;
+            }
+            
+            secondCard = this;
+            checkForMatch();
+        }
+
+        // Verificar si las cartas coinciden
+        function checkForMatch() {
+            const isMatch = firstCard.dataset.card === secondCard.dataset.card;
+            
+            if (isMatch) {
+                disableCards();
+                matchedPairs++;
+                
+                if (matchedPairs === 4) {
+                    // Todas las parejas encontradas
+                    setTimeout(() => {
+                        alert('¡Felicidades! Has encontrado todos los pares.');
+                        resetDemoGame();
+                    }, 1000);
+                }
+            } else {
+                unflipCards();
+            }
+        }
+
+        // Deshabilitar cartas coincidentes
+        function disableCards() {
+            firstCard.removeEventListener('click', flipCard);
+            secondCard.removeEventListener('click', flipCard);
+            
+            resetBoard();
+        }
+
+        // Volver a ocultar cartas que no coinciden
+        function unflipCards() {
+            lockBoard = true;
+            
+            setTimeout(() => {
+                firstCard.classList.remove('flipped');
+                secondCard.classList.remove('flipped');
+                
+                resetBoard();
+            }, 1000);
+        }
+
+        // Reiniciar tablero
+        function resetBoard() {
+            [firstCard, secondCard] = [null, null];
+            lockBoard = false;
+        }
+
+        // Alternar sonido
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            updateSoundIcon();
+            
+            // Reproducir sonido de confirmación si el sonido está activado
+            if (soundEnabled) {
+                playSound('toggle');
+            }
+        }
+
+        // Actualizar ícono de sonido
+        function updateSoundIcon() {
+            const icons = document.querySelectorAll('#sound-toggle i, #tutorial-sound-toggle i');
+            icons.forEach(icon => {
+                if (soundEnabled) {
+                    icon.classList.remove('fa-volume-mute');
+                    icon.classList.add('fa-volume-up');
+                } else {
+                    icon.classList.remove('fa-volume-up');
+                    icon.classList.add('fa-volume-mute');
+                }
+            });
+        }
+
+        // Reproducir sonido (simulado)
+        function playSound(type) {
+            if (!soundEnabled) return;
+            
+            // En una implementación real, aquí se reproducirían sonidos
+            console.log(`Reproduciendo sonido: ${type} al ${volumeLevel}% de volumen`);
+        }
+
+        // Iniciar juego
+        function startGame(level) {
+            currentLevel = level;
+            gameActive = true;
+            gameMoves = 0;
+            gameMatchedPairs = 0;
+            gameLockBoard = false;
+            gameFirstCard = null;
+            gameSecondCard = null;
+            
+            // Ocultar menú y mostrar juego
+            document.querySelector('.levels-container').style.display = 'none';
+            document.querySelector('.navigation').style.display = 'none';
+            gameContainer.classList.add('active');
+            
+            // Configurar nivel
+            setupLevel(level);
+            
+            // Iniciar temporizador
+            startTimer();
+            
+            // Actualizar información del juego
+            updateGameInfo();
+        }
+
+        // Configurar nivel
+        function setupLevel(level) {
+            const config = levelConfig[level - 1];
+            gameTotalPairs = config.pairs;
+            
+            // Actualizar información del nivel
+            gameLevelDisplay.textContent = `Nivel: ${level}`;
+            
+            // Crear cartas
+            createGameCards(level);
+            
+            // Configurar tablero
+            setupGameBoard(config.grid);
+        }
+
+        // Crear cartas del juego
+        function createGameCards(level) {
+            gameCards = [];
+            
+            // Seleccionar frutas para este nivel
+            const fruits = [];
+            for (let i = 0; i < gameTotalPairs; i++) {
+                const fruitIndex = (level - 1) * 2 + i;
+                fruits.push(levelFruits[fruitIndex % levelFruits.length]);
+            }
+            
+            // Crear pares de cartas
+            for (let i = 0; i < gameTotalPairs; i++) {
+                gameCards.push({
+                    id: i,
+                    fruit: fruits[i],
+                    matched: false
+                });
+                gameCards.push({
+                    id: i,
+                    fruit: fruits[i],
+                    matched: false
+                });
+            }
+            
+            // Mezclar cartas
+            shuffleCards();
+        }
+
+        // Mezclar cartas
+        function shuffleCards() {
+            for (let i = gameCards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [gameCards[i], gameCards[j]] = [gameCards[j], gameCards[i]];
+            }
+        }
+
+        // Configurar tablero de juego
+        function setupGameBoard(grid) {
+            gameBoard.innerHTML = '';
+            
+            // Configurar grid según el nivel
+            const [rows, cols] = grid.split('x').map(Number);
+            gameBoard.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+            
+            // Crear cartas en el tablero
+            gameCards.forEach((card, index) => {
+                const cardElement = document.createElement('div');
+                cardElement.className = 'game-card';
+                cardElement.dataset.index = index;
+                
+                const cardFront = document.createElement('div');
+                cardFront.className = 'game-card-front';
+                cardFront.textContent = card.fruit;
+                
+                const cardBack = document.createElement('div');
+                cardBack.className = 'game-card-back';
+                cardBack.textContent = '?';
+                
+                cardElement.appendChild(cardFront);
+                cardElement.appendChild(cardBack);
+                
+                cardElement.addEventListener('click', () => flipGameCard(cardElement));
+                
+                gameBoard.appendChild(cardElement);
+            });
+        }
+
+        // Voltear carta en el juego
+        function flipGameCard(card) {
+            if (!gameActive || gameLockBoard) return;
+            if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
+            
+            card.classList.add('flipped');
+            
+            if (!gameFirstCard) {
+                gameFirstCard = card;
+                return;
+            }
+            
+            gameSecondCard = card;
+            gameMoves++;
+            updateGameInfo();
+            checkGameMatch();
+        }
+
+        // Verificar coincidencia en el juego
+        function checkGameMatch() {
+            const firstIndex = parseInt(gameFirstCard.dataset.index);
+            const secondIndex = parseInt(gameSecondCard.dataset.index);
+            
+            const isMatch = gameCards[firstIndex].id === gameCards[secondIndex].id;
+            
+            if (isMatch) {
+                disableGameCards();
+                gameMatchedPairs++;
+                
+                if (gameMatchedPairs === gameTotalPairs) {
+                    // Juego completado
+                    endGame(true);
+                }
+            } else {
+                unflipGameCards();
+            }
+        }
+
+        // Deshabilitar cartas coincidentes en el juego
+        function disableGameCards() {
+            gameFirstCard.classList.add('matched');
+            gameSecondCard.classList.add('matched');
+            
+            gameCards[parseInt(gameFirstCard.dataset.index)].matched = true;
+            gameCards[parseInt(gameSecondCard.dataset.index)].matched = true;
+            
+            resetGameBoard();
+            
+            // Reproducir sonido de coincidencia
+            playSound('match');
+        }
+
+        // Volver a ocultar cartas que no coinciden en el juego
+        function unflipGameCards() {
+            gameLockBoard = true;
+            
+            // Animación de error
+            gameFirstCard.classList.add('shake');
+            gameSecondCard.classList.add('shake');
+            
+            setTimeout(() => {
+                gameFirstCard.classList.remove('flipped', 'shake');
+                gameSecondCard.classList.remove('flipped', 'shake');
+                
+                resetGameBoard();
+                
+                // Reproducir sonido de error
+                playSound('error');
+            }, 1000);
+        }
+
+        // Reiniciar tablero del juego
+        function resetGameBoard() {
+            [gameFirstCard, gameSecondCard] = [null, null];
+            gameLockBoard = false;
+        }
+
+        // Iniciar temporizador
+        function startTimer() {
+            gameTimer = 0;
+            clearInterval(gameTimerInterval);
+            
+            gameTimerInterval = setInterval(() => {
+                gameTimer++;
+                updateGameInfo();
+                
+                // Verificar límite de tiempo
+                const timeLimit = levelConfig[currentLevel - 1].timeLimit;
+                if (gameTimer >= timeLimit) {
+                    endGame(false);
+                }
+            }, 1000);
+        }
+
+        // Actualizar información del juego
+        function updateGameInfo() {
+            // Actualizar temporizador
+            const minutes = Math.floor(gameTimer / 60);
+            const seconds = gameTimer % 60;
+            gameTimerDisplay.textContent = `Tiempo: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Actualizar movimientos
+            gameMovesDisplay.textContent = `Movimientos: ${gameMoves}`;
+        }
+
+        // Terminar juego
+        function endGame(isWin) {
+            gameActive = false;
+            clearInterval(gameTimerInterval);
+            
+            // Mostrar pantalla de fin de juego
+            showGameOverScreen(isWin);
+            
+            // Si ganó y es el nivel actual, desbloquear siguiente nivel
+            if (isWin && currentLevel === unlockedLevels) {
+                unlockedLevels = Math.min(unlockedLevels + 1, 20);
+                saveGameData();
+            }
+        }
+
+        // Mostrar pantalla de fin de juego
+        function showGameOverScreen(isWin) {
+            // Configurar título y mensaje
+            if (isWin) {
+                gameOverTitle.textContent = '¡Felicidades!';
+                gameOverMessage.textContent = `Has completado el nivel ${currentLevel}`;
+                nextLevelBtn.style.display = currentLevel < 20 ? 'block' : 'none';
+            } else {
+                gameOverTitle.textContent = '¡Tiempo Agotado!';
+                gameOverMessage.textContent = `No has completado el nivel ${currentLevel}`;
+                nextLevelBtn.style.display = 'none';
+            }
+            
+            // Actualizar estadísticas
+            const minutes = Math.floor(gameTimer / 60);
+            const seconds = gameTimer % 60;
+            finalTime.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            finalMoves.textContent = gameMoves;
+            
+            // Calcular puntuación
+            const timeScore = Math.max(0, levelConfig[currentLevel - 1].timeLimit - gameTimer);
+            const movesScore = Math.max(0, (gameTotalPairs * 2) - gameMoves);
+            const score = timeScore + movesScore;
+            finalScore.textContent = score;
+            
+            // Mostrar pantalla de fin de juego
+            gameOverModal.classList.add('active');
+        }
+
+        // Cerrar pantalla de fin de juego
+        function closeGameOverScreen() {
+            gameOverModal.classList.remove('active');
+        }
+
+        // Volver al menú
+        function backToMenu() {
+            gameContainer.classList.remove('active');
+            document.querySelector('.levels-container').style.display = 'grid';
+            document.querySelector('.navigation').style.display = 'flex';
+            closeGameOverScreen();
+            
+            // Actualizar niveles desbloqueados
+            createLevelsGrid();
+        }
+
+        // Configurar event listeners
+        function setupEventListeners() {
+            // Botón de volver
+            backBtn.addEventListener('click', () => {
+                alert('Volviendo al menú principal...');
+                // En una implementación completa, esto volvería al menú principal
+            });
+            
+            // Botón de jugar
+            playBtn.addEventListener('click', () => {
+                if (selectedLevel === 1 && document.getElementById('show-tutorial').checked) {
+                    openTutorial();
+                } else {
+                    startGame(selectedLevel);
+                }
+            });
+            
+            // Botón de reiniciar progreso
+            resetBtn.addEventListener('click', resetProgress);
+            
+            // Botón de sonido
+            soundToggle.addEventListener('click', toggleSound);
+            
+            // Botón de configuración
+            settingsBtn.addEventListener('click', openSettings);
+            
+            // Botones del tutorial
+            prevBtn.addEventListener('click', () => {
+                if (currentTutorialStep > 1) {
+                    currentTutorialStep--;
+                    updateTutorialStep();
+                    playSound('click');
+                }
+            });
+            
+            nextBtn.addEventListener('click', () => {
+                if (currentTutorialStep < totalTutorialSteps) {
+                    currentTutorialStep++;
+                    updateTutorialStep();
+                    playSound('click');
+                }
+            });
+            
+            startBtn.addEventListener('click', () => {
+                closeTutorial();
+                playSound('start');
+                startGame(1);
+            });
+            
+            // Botón de sonido en el tutorial
+            tutorialSoundToggle.addEventListener('click', toggleSound);
+            
+            // Botón de cerrar tutorial
+            tutorialCloseBtn.addEventListener('click', closeTutorial);
+            
+            // Cerrar modal al hacer clic fuera del contenido
+            tutorialModal.addEventListener('click', (e) => {
+                if (e.target === tutorialModal) {
+                    closeTutorial();
+                }
+            });
+            
+            settingsModal.addEventListener('click', (e) => {
+                if (e.target === settingsModal) {
+                    closeSettings();
+                }
+            });
+            
+            // Control de volumen
+            volumeControl.addEventListener('input', () => {
+                volumeLevel = volumeControl.value;
+                volumeValue.textContent = `${volumeLevel}%`;
+                playSound('volume');
+            });
+            
+            // Guardar ajustes
+            saveSettingsBtn.addEventListener('click', () => {
+                closeSettings();
+                playSound('save');
+                alert('Ajustes guardados correctamente');
+            });
+            
+            // Navegación por puntos
+            document.querySelectorAll('.step-dot').forEach(dot => {
+                dot.addEventListener('click', () => {
+                    const step = parseInt(dot.dataset.step);
+                    if (step !== currentTutorialStep) {
+                        currentTutorialStep = step;
+                        updateTutorialStep();
+                        playSound('click');
+                    }
+                });
+            });
+            
+            // Botones del juego
+            restartBtn.addEventListener('click', () => {
+                startGame(currentLevel);
+            });
+            
+            menuBtn.addEventListener('click', () => {
+                backToMenu();
+            });
+            
+            // Botones de la pantalla de fin de juego
+            playAgainBtn.addEventListener('click', () => {
+                closeGameOverScreen();
+                startGame(currentLevel);
+            });
+            
+            nextLevelBtn.addEventListener('click', () => {
+                closeGameOverScreen();
+                startGame(currentLevel + 1);
+            });
+            
+            backToMenuBtn.addEventListener('click', () => {
+                closeGameOverScreen();
+                backToMenu();
+            });
+            
+            // Cerrar pantalla de fin de juego al hacer clic fuera
+            gameOverModal.addEventListener('click', (e) => {
+                if (e.target === gameOverModal) {
+                    closeGameOverScreen();
+                }
+            });
+        }
+
+        // Inicializar cuando se carga la página
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
